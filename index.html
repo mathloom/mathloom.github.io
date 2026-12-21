@@ -1,315 +1,448 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MathLoom - Math & Reasoning Puzzle</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: #0b1324; color: #f8fafc; min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center; padding: 14px;
-    }
-    .container { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 12px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .menu-btn {
-      background: #1e293b; border: 1px solid #334155; width: 40px; height: 40px;
-      border-radius: 10px; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; gap: 5px; cursor: pointer;
-    }
-    .menu-btn span { width: 20px; height: 2px; background: #fff; display: block; }
-    .brand { font-size: 1.35rem; font-weight: 700; color: #93c5fd; }
-    .lang-btn {
-      background: #1e293b; border: 1px solid #334155; color: #fff;
-      padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer;
-    }
-    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 90; display: none; }
-    .drawer-overlay.active { display: block; }
-    .side-drawer {
-      position: fixed; top: 0; left: -280px; width: 265px; height: 100vh; background: #0f172a;
-      border-right: 1px solid #334155; z-index: 100; padding: 20px 15px;
-      display: flex; flex-direction: column; justify-content: space-between; transition: left 0.25s;
-    }
-    .side-drawer.open { left: 0; }
-    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
-    .close-btn { background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; }
-    .nav-items { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-    .nav-item {
-      padding: 12px; border-radius: 10px; background: #1e293b; border: 1px solid transparent;
-      color: #fff; font-size: 0.95rem; text-align: left; cursor: pointer;
-    }
-    .nav-item.active { border-color: #3b82f6; background: #1d4ed833; font-weight: 600; }
-    .saved-bar {
-      background: #162036; border: 1px solid #283554; border-radius: 12px;
-      padding: 10px 12px; display: flex; justify-content: space-between; font-size: 0.85rem;
-    }
-    .auto-badge { color: #34d399; font-size: 0.78rem; }
-    .level-select {
-      width: 100%; padding: 11px; border-radius: 12px; background: #162036;
-      border: 1px solid #283554; color: #fff; font-size: 0.95rem;
-    }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat-pill {
-      padding: 10px 6px; border-radius: 10px; text-align: center; font-size: 0.85rem;
-      font-weight: 600; background: #162036; border: 1px solid #283554;
-    }
-    .game-card {
-      background: #162036; border: 1px solid #283554; border-radius: 16px;
-      padding: 18px 14px; display: flex; flex-direction: column; gap: 14px;
-    }
-    .card-top { display: flex; justify-content: space-between; font-size: 0.82rem; color: #cbd5e1; }
-    .question-box { min-height: 75px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 700; text-align: center; }
-    .feedback-msg { text-align: center; font-size: 0.9rem; min-height: 20px; font-weight: 600; }
-    .answer-input {
-      width: 100%; padding: 13px; border-radius: 10px; border: 1.5px solid #f59e0b;
-      background: #0b1324; color: #fff; font-size: 1.1rem; text-align: center;
-    }
-    .btn-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
-    .btn {
-      padding: 13px 8px; border: none; border-radius: 10px; font-size: 0.92rem;
-      font-weight: 700; color: #fff; cursor: pointer;
-    }
-    .btn-submit { background: #10b981; }
-    .btn-skip { background: #f59e0b; }
-    .ad-banner {
-      width: 100%; min-height: 70px; border: 1px dashed #475569; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.8rem;
-    }
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
-      align-items: center; justify-content: center; z-index: 200; padding: 16px;
-    }
-    .modal-overlay.active { display: flex; }
-    .ad-modal {
-      background: #162036; border: 1px solid #334155; border-radius: 14px;
-      width: 100%; max-width: 340px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 12px;
-    }
-    .ad-slot-box { min-height: 120px; background: #0b1324; border: 1px dashed #475569; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #94a3b8; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLoom - Brain & Exam Puzzle Arena</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+        
+        /* Header & 3-Dot Menu */
+        header {
+            width: 100%; max-width: 640px; padding: 14px 18px;
+            background: var(--card); border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative;
+        }
+        .logo { font-size: 1.45rem; font-weight: 800; color: #818cf8; letter-spacing: 0.5px; }
+        .logo span { color: var(--secondary); }
+        
+        .menu-btn {
+            background: transparent; border: 1px solid var(--border); color: var(--text);
+            font-size: 1.3rem; width: 38px; height: 38px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .dropdown-menu {
+            display: none; position: absolute; right: 18px; top: 60px;
+            background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+            width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 100; overflow: hidden;
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item {
+            padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
+            font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        .dropdown-item:last-child { border-bottom: none; }
+        .dropdown-item:hover { background: var(--card); }
+
+        /* Ad Banner Placeholder */
+        .ad-banner {
+            width: 100%; max-width: 640px; min-height: 58px; margin: 10px 0;
+            background: rgba(30, 41, 59, 0.6); border: 1px dashed var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--muted); font-size: 0.8rem; border-radius: 8px;
+        }
+
+        /* Main Container */
+        .container { width: 100%; max-width: 640px; padding: 10px 16px; flex: 1; }
+
+        /* Category Tabs */
+        .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        .tab-btn {
+            padding: 11px 6px; border: 1px solid var(--border); background: var(--card);
+            color: var(--muted); border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+            cursor: pointer; transition: 0.2s;
+        }
+        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Custom Timer Control Box */
+        .timer-control-box {
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 10px 14px; margin-bottom: 12px;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .timer-label { font-size: 0.88rem; color: #cbd5e1; font-weight: 600; }
+        .timer-select-group { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; }
+        select#timerSelect {
+            background: var(--bg); color: var(--text); border: 1px solid var(--primary);
+            padding: 6px 10px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+        }
+        .custom-sec-input {
+            width: 85px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+            padding: 6px 8px; border-radius: 8px; font-size: 0.88rem; display: none;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+        }
+        .stat-card {
+            background: var(--card); padding: 10px; border-radius: 10px; text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-title { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+        .stat-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; color: #38bdf8; }
+        .stat-val.timer-warn { color: var(--danger); }
+
+        /* Game Card */
+        .game-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
+        .level-badge {
+            background: rgba(129, 140, 248, 0.15); color: #a5b4fc;
+            padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+        }
+        .topic-badge {
+            background: rgba(16, 185, 129, 0.15); color: #6ee7b7;
+            padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+        }
+        .question-text {
+            font-size: 1.15rem; font-weight: 600; line-height: 1.6; margin-bottom: 20px;
+            min-height: 70px; color: #f1f5f9; white-space: pre-line;
+        }
+
+        /* Options Grid */
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        @media (max-width: 460px) { .options-grid { grid-template-columns: 1fr; } }
+        .opt-btn {
+            background: var(--bg); border: 1px solid var(--border); color: var(--text);
+            padding: 13px 14px; border-radius: 12px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: 0.15s; text-align: left;
+        }
+        .opt-btn:hover { border-color: var(--primary); background: #1e293b; }
+        .opt-btn.correct { background: var(--secondary); border-color: var(--secondary); color: #064e3b; }
+        .opt-btn.wrong { background: var(--danger); border-color: var(--danger); color: white; }
+
+        /* Bottom Actions */
+        .action-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+        .skip-btn {
+            background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid var(--warning);
+            padding: 11px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; flex: 1;
+        }
+        .skip-btn:hover { background: var(--warning); color: #0f172a; }
+        .feedback-msg { font-size: 0.95rem; font-weight: 600; min-height: 24px; text-align: center; margin-top: 12px; }
+    </style>
 </head>
 <body>
 
-  <div class="drawer-overlay" id="drawerOverlay"></div>
-
-  <aside class="side-drawer" id="sideDrawer">
-    <div>
-      <div class="drawer-header">
-        <div class="brand">🧠 MathLoom</div>
-        <button type="button" class="close-btn" id="closeDrawerBtn">✕</button>
-      </div>
-      <div class="nav-items">
-        <button type="button" class="nav-item active" id="navMath">🧮 Math Challenge</button>
-        <button type="button" class="nav-item" id="navReasoning">🧩 Reasoning Puzzle</button>
-        <button type="button" class="nav-item" id="navRecords">🏆 My Records</button>
-      </div>
-    </div>
-    <div style="font-size:0.8rem; color:#94a3b8;">📊 Auto-Saved Progress on this device</div>
-  </aside>
-
-  <div class="container">
     <header>
-      <div class="header-left">
-        <button type="button" class="menu-btn" id="openDrawerBtn">
-          <span></span><span></span><span></span>
-        </button>
-        <div class="brand">🧠 MathLoom</div>
-      </div>
-      <button type="button" class="lang-btn" id="langBtn">🌐 EN / हि</button>
+        <div class="logo">Math<span>Loom</span></div>
+        <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">⋮</button>
+        <div class="dropdown-menu" id="dropdownMenu">
+            <div class="dropdown-item" onclick="toggleLanguage()">
+                <span>Language / भाषा</span>
+                <strong id="langBadge">HI</strong>
+            </div>
+            <div class="dropdown-item" onclick="resetGame()">
+                <span id="resetText">स्कोर रीसेट करें</span>
+                <span>↻</span>
+            </div>
+        </div>
     </header>
 
-    <div class="saved-bar">
-      <div>📅 Streak: <strong id="dailyStreak">1</strong>d &nbsp;|&nbsp; 🏅 Best: <strong id="bestScore">0</strong></div>
-      <span class="auto-badge">● Auto-saved</span>
+    <!-- Top Ad Space -->
+    <div class="ad-banner">Advertisement Space (Top Banner)</div>
+
+    <div class="container">
+        <!-- Category Selector -->
+        <div class="tabs">
+            <button class="tab-btn active" id="tabMix" onclick="setCategory('mix')">Mix Challenge</button>
+            <button class="tab-btn" id="tabMath" onclick="setCategory('math')">गणित (Math)</button>
+            <button class="tab-btn" id="tabReasoning" onclick="setCategory('reasoning')">रीजनिंग</button>
+        </div>
+
+        <!-- Custom Timer Selector (0 to 5 Minutes + No Timer) -->
+        <div class="timer-control-box">
+            <span class="timer-label" id="timerSettingLabel">⏱ टाइमर सेटिंग:</span>
+            <div class="timer-select-group">
+                <select id="timerSelect" onchange="handleTimerChange()">
+                    <option value="0" selected>No Timer (बिना टाइमर)</option>
+                    <option value="20">20 Seconds</option>
+                    <option value="30">30 Seconds</option>
+                    <option value="60">1 Minute (60s)</option>
+                    <option value="120">2 Minutes (120s)</option>
+                    <option value="180">3 Minutes (180s)</option>
+                    <option value="240">4 Minutes (240s)</option>
+                    <option value="300">5 Minutes (300s)</option>
+                    <option value="custom">Custom (0-300s)</option>
+                </select>
+                <input type="number" id="customSecInput" class="custom-sec-input" min="0" max="300" placeholder="Sec (0-300)" onchange="applyCustomSeconds()">
+            </div>
+        </div>
+
+        <!-- Score, Level & Timer Display -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-title" id="lblLevel">लेवल</div>
+                <div class="stat-val" id="levelDisplay">1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title" id="lblScore">स्कोर</div>
+                <div class="stat-val" id="scoreDisplay">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title" id="lblTime">समय</div>
+                <div class="stat-val" id="timerDisplay">∞</div>
+            </div>
+        </div>
+
+        <!-- Main Puzzle Card -->
+        <div class="game-card">
+            <div class="badge-row">
+                <span class="level-badge" id="stageBadge">Level 1</span>
+                <span class="topic-badge" id="topicBadge">Topic</span>
+            </div>
+            <div class="question-text" id="questionBox">Loading question...</div>
+            <div class="options-grid" id="optionsBox"></div>
+            <div class="action-row">
+                <button class="skip-btn" id="skipBtn" onclick="skipQuestion()">अगला सवाल (Skip) ⏭</button>
+            </div>
+            <div class="feedback-msg" id="feedbackBox"></div>
+        </div>
     </div>
 
-    <select class="level-select" id="diffSelect">
-      <option value="primary">Class 1 - 5 (Basic / आसान)</option>
-      <option value="middle">Class 6 - 10 (Medium / मध्यम)</option>
-      <option value="pro" selected>Graduation / Pro (Fast Math)</option>
-    </select>
+    <!-- Bottom Ad Space -->
+    <div class="ad-banner">Advertisement Space (Bottom Banner)</div>
 
-    <div class="stats-row">
-      <div class="stat-pill" style="color:#93c5fd;">⚡ Level: <span id="levelNum">1</span></div>
-      <div class="stat-pill" style="color:#fcd34d;">🏆 Today: <span id="todayScore">0</span></div>
-      <div class="stat-pill" style="color:#c4b5fd;">⏱️ Time: <span id="timerNum">10</span>s</div>
-    </div>
+    <script>
+        let lang = 'hi'; // Default Hindi so user can easily read tricky questions
+        let category = 'mix';
+        let level = 1;
+        let score = 0;
+        let timerLimit = 0;
+        let timeLeft = 0;
+        let timerInterval = null;
+        let currentAnswer = null;
+        let locked = false;
+        let lastTypeKey = "";
 
-    <main class="game-card">
-      <div class="card-top">
-        <span id="modeLabel">🧮 Math Challenge</span>
-        <span style="color:#fdba74;">🔥 Streak: <span id="comboNum">0</span>x</span>
-      </div>
-      <div class="question-box" id="qText">Loading...</div>
-      <div class="feedback-msg" id="fbText"></div>
-      <input type="text" class="answer-input" id="ansInput" placeholder="Enter answer / अपना जवाब लिखें" />
-      <div class="btn-row">
-        <button type="button" class="btn btn-submit" id="submitBtn">Submit</button>
-        <button type="button" class="btn btn-skip" id="skipBtn">⏭️ Skip Question (Ad)</button>
-      </div>
-    </main>
+        const uiText = {
+            en: {
+                mix: "Mix (Math + Logic)",
+                math: "Mathematics",
+                reasoning: "Reasoning",
+                timerSetting: "⏱ Timer:",
+                level: "Level",
+                score: "Score",
+                time: "Time Left",
+                skip: "Next / Skip ⏭",
+                reset: "Reset Score",
+                correct: "✅ Correct! +10 Points",
+                wrong: "❌ Wrong! Right Answer: ",
+                timeout: "⏰ Time Up! Right Answer: "
+            },
+            hi: {
+                mix: "मिक्स (Math + Reasoning)",
+                math: "गणित (Math)",
+                reasoning: "रीजनिंग (Reasoning)",
+                timerSetting: "⏱ टाइमर:",
+                level: "लेवल",
+                score: "स्कोर",
+                time: "समय",
+                skip: "अगला सवाल (Skip) ⏭",
+                reset: "स्कोर रीसेट करें",
+                correct: "✅ बिल्कुल सही! +10 अंक",
+                wrong: "❌ गलत जवाब! सही उत्तर: ",
+                timeout: "⏰ समय समाप्त! सही उत्तर: "
+            }
+        };
 
-    <div class="ad-banner">Advertisement</div>
-  </div>
-
-  <div class="modal-overlay" id="adModal">
-    <div class="ad-modal">
-      <h3>Sponsored Ad</h3>
-      <div class="ad-slot-box">Advertisement Space (5s)</div>
-      <p id="adCountText" style="color:#fcd34d;">Skipping in 5s...</p>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="recModal">
-    <div class="ad-modal">
-      <h3>🏆 MathLoom Records</h3>
-      <div id="recBody" style="text-align:left; line-height:1.8;"></div>
-      <button type="button" class="btn btn-submit" id="closeRecBtn">Close</button>
-    </div>
-  </div>
-
-  <script>
-    window.onload = function() {
-      let lang = 'en', mode = 'math', answer = '', level = 1, combo = 0, time = 10, timer = null;
-      const today = new Date().toISOString().split('T')[0];
-      let data = { best: 0, streak: 1, lastDate: today, todayDate: today, todayPts: 0, solved: 0 };
-
-      try {
-        const s = localStorage.getItem('mathloom_v2');
-        if (s) data = JSON.parse(s);
-        if (data.todayDate !== today) {
-          data.todayDate = today;
-          data.todayPts = 0;
-          data.streak += 1;
+        function toggleMenu() {
+            document.getElementById('dropdownMenu').classList.toggle('show');
         }
-      } catch(e) {}
 
-      function save() {
-        try { localStorage.setItem('mathloom_v2', JSON.stringify(data)); } catch(e) {}
-        document.getElementById('dailyStreak').textContent = data.streak;
-        document.getElementById('bestScore').textContent = data.best;
-        document.getElementById('todayScore').textContent = data.todayPts;
-        document.getElementById('levelNum').textContent = level;
-        document.getElementById('comboNum').textContent = combo;
-      }
+        window.onclick = function(e) {
+            if (!e.target.matches('.menu-btn')) {
+                document.getElementById('dropdownMenu').classList.remove('show');
+            }
+        };
 
-      function nextQ() {
-        const d = document.getElementById('diffSelect').value;
-        const qBox = document.getElementById('qText');
-        document.getElementById('ansInput').value = '';
-        document.getElementById('fbText').textContent = '';
-
-        if (mode === 'math') {
-          if (d === 'primary') {
-            const a = Math.floor(Math.random() * 15) + 2, b = Math.floor(Math.random() * 12) + 1;
-            answer = String(a + b); qBox.textContent = `${a} + ${b} = ?`;
-          } else if (d === 'middle') {
-            const a = Math.floor(Math.random() * 12) + 5, b = Math.floor(Math.random() * 10) + 3;
-            answer = String(a * b); qBox.textContent = `${a} × ${b} = ?`;
-          } else {
-            const a = Math.floor(Math.random() * 15) + 11, b = Math.floor(Math.random() * 30) + 10;
-            answer = String(a * a - b); qBox.textContent = `${a}² - ${b} = ?`;
-          }
-        } else {
-          const s = Math.floor(Math.random() * 10) + 2, step = Math.floor(Math.random() * 5) + 3;
-          qBox.textContent = `${s}, ${s+step}, ${s+step*2}, ${s+step*3}, ?`;
-          answer = String(s + step * 4);
+        function toggleLanguage() {
+            lang = lang === 'en' ? 'hi' : 'en';
+            document.getElementById('langBadge').innerText = lang.toUpperCase();
+            updateLabels();
+            generateQuestion();
         }
 
-        clearInterval(timer);
-        time = 10;
-        document.getElementById('timerNum').textContent = time;
-        timer = setInterval(() => {
-          time--;
-          document.getElementById('timerNum').textContent = time;
-          if (time <= 0) {
-            clearInterval(timer);
-            combo = 0; save();
-            document.getElementById('fbText').style.color = '#f87171';
-            document.getElementById('fbText').textContent = `⏰ Time up! Ans: ${answer}`;
-            setTimeout(nextQ, 1200);
-          }
-        }, 1000);
-      }
-
-      function check() {
-        const val = document.getElementById('ansInput').value.trim();
-        if (!val) return;
-        const fb = document.getElementById('fbText');
-        if (val === answer) {
-          clearInterval(timer);
-          combo++;
-          const pts = 10 + combo * 2;
-          data.todayPts += pts;
-          data.solved++;
-          if (data.todayPts > data.best) data.best = data.todayPts;
-          if (data.solved % 5 === 0) level++;
-          save();
-          fb.style.color = '#34d399';
-          fb.textContent = `✅ Correct! +${pts}`;
-          setTimeout(nextQ, 700);
-        } else {
-          combo = 0; save();
-          fb.style.color = '#f87171';
-          fb.textContent = '❌ Wrong! Try again';
+        function updateLabels() {
+            const t = uiText[lang];
+            document.getElementById('tabMix').innerText = t.mix;
+            document.getElementById('tabMath').innerText = t.math;
+            document.getElementById('tabReasoning').innerText = t.reasoning;
+            document.getElementById('timerSettingLabel').innerText = t.timerSetting;
+            document.getElementById('lblLevel').innerText = t.level;
+            document.getElementById('lblScore').innerText = t.score;
+            document.getElementById('lblTime').innerText = t.time;
+            document.getElementById('skipBtn').innerText = t.skip;
+            document.getElementById('resetText').innerText = t.reset;
         }
-      }
 
-      document.getElementById('submitBtn').onclick = check;
-      document.getElementById('diffSelect').onchange = nextQ;
-      document.getElementById('openDrawerBtn').onclick = () => {
-        document.getElementById('sideDrawer').classList.add('open');
-        document.getElementById('drawerOverlay').classList.add('active');
-      };
-      function closeDrawer() {
-        document.getElementById('sideDrawer').classList.remove('open');
-        document.getElementById('drawerOverlay').classList.remove('active');
-      }
-      document.getElementById('closeDrawerBtn').onclick = closeDrawer;
-      document.getElementById('drawerOverlay').onclick = closeDrawer;
+        function handleTimerChange() {
+            const sel = document.getElementById('timerSelect').value;
+            const customInput = document.getElementById('customSecInput');
+            if (sel === 'custom') {
+                customInput.style.display = 'inline-block';
+                customInput.focus();
+                let val = parseInt(customInput.value);
+                if (!isNaN(val)) timerLimit = Math.max(0, Math.min(300, val));
+            } else {
+                customInput.style.display = 'none';
+                timerLimit = parseInt(sel);
+            }
+            startTimer();
+        }
 
-      document.getElementById('navMath').onclick = function() {
-        mode = 'math';
-        this.classList.add('active');
-        document.getElementById('navReasoning').classList.remove('active');
-        document.getElementById('modeLabel').textContent = '🧮 Math Challenge';
-        closeDrawer(); nextQ();
-      };
-      document.getElementById('navReasoning').onclick = function() {
-        mode = 'reasoning';
-        this.classList.add('active');
-        document.getElementById('navMath').classList.remove('active');
-        document.getElementById('modeLabel').textContent = '🧩 Reasoning Puzzle';
-        closeDrawer(); nextQ();
-      };
-      document.getElementById('navRecords').onclick = function() {
-        closeDrawer();
-        document.getElementById('recBody').innerHTML = `📅 Streak: ${data.streak}d<br>🏆 Today: ${data.todayPts}<br>🏅 Best: ${data.best}<br>✅ Solved: ${data.solved}`;
-        document.getElementById('recModal').classList.add('active');
-      };
-      document.getElementById('closeRecBtn').onclick = () => document.getElementById('recModal').classList.remove('active');
+        function applyCustomSeconds() {
+            const customInput = document.getElementById('customSecInput');
+            let val = parseInt(customInput.value);
+            if (isNaN(val) || val < 0) val = 0;
+            if (val > 300) val = 300;
+            customInput.value = val;
+            timerLimit = val;
+            startTimer();
+        }
 
-      document.getElementById('skipBtn').onclick = function() {
-        clearInterval(timer);
-        const m = document.getElementById('adModal');
-        const t = document.getElementById('adCountText');
-        m.classList.add('active');
-        let s = 5; t.textContent = `Skipping in ${s}s...`;
-        const at = setInterval(() => {
-          s--;
-          if (s > 0) t.textContent = `Skipping in ${s}s...`;
-          else { clearInterval(at); m.classList.remove('active'); nextQ(); }
-        }, 1000);
-      };
+        function formatTime(sec) {
+            if (sec <= 0) return "∞";
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return m > 0 ? `${m}:${s < 10 ? '0' : ''}${s}` : `${s}s`;
+        }
 
-      document.getElementById('langBtn').onclick = function() {
-        lang = lang === 'en' ? 'hi' : 'en';
-        document.getElementById('submitBtn').textContent = lang === 'en' ? 'Submit' : 'सबमिट करें';
-      };
+        function startTimer() {
+            clearInterval(timerInterval);
+            const display = document.getElementById('timerDisplay');
+            display.classList.remove('timer-warn');
+            if (timerLimit === 0) {
+                display.innerText = "∞";
+                return;
+            }
+            timeLeft = timerLimit;
+            display.innerText = formatTime(timeLeft);
+            timerInterval = setInterval(() => {
+                if (locked) return;
+                timeLeft--;
+                display.innerText = formatTime(timeLeft);
+                if (timeLeft <= 5 && timeLeft > 0) display.classList.add('timer-warn');
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    locked = true;
+                    document.getElementById('feedbackBox').innerText = uiText[lang].timeout + currentAnswer;
+                    setTimeout(generateQuestion, 2000);
+                }
+            }, 1000);
+        }
 
-      save();
-      nextQ();
-    };
-  </script>
-</body>
-</html>
+        function setCategory(cat) {
+            category = cat;
+            document.getElementById('tabMix').classList.toggle('active', cat === 'mix');
+            document.getElementById('tabMath').classList.toggle('active', cat === 'math');
+            document.getElementById('tabReasoning').classList.toggle('active', cat === 'reasoning');
+            generateQuestion();
+        }
+
+        function resetGame() {
+            level = 1;
+            score = 0;
+            updateStats();
+            generateQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById('levelDisplay').innerText = level;
+            document.getElementById('scoreDisplay').innerText = score;
+            document.getElementById('stageBadge').innerText = `Level ${level}`;
+        }
+
+        function rand(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickNonRepeating(prefix, totalTypes) {
+            let idx = rand(1, totalTypes);
+            let key = prefix + "_" + idx;
+            if (key === lastTypeKey && totalTypes > 1) {
+                idx = (idx % totalTypes) + 1;
+                key = prefix + "_" + idx;
+            }
+            lastTypeKey = key;
+            return idx;
+        }
+
+        function makeNumericOptions(ans) {
+            let set = new Set([String(ans)]);
+            while (set.size < 4) {
+                let delta = rand(-12, 15);
+                if (delta !== 0 && ans + delta >= 0) {
+                    set.add(String(ans + delta));
+                }
+            }
+            return Array.from(set).sort(() => Math.random() - 0.5);
+        }
+
+        // ================= DIVERSE MATH GENERATOR (9 DIFFERENT TYPES) =================
+        function generateMath() {
+            const type = pickNonRepeating("math", 9);
+            let q = "", ans = 0, topic = "", options = [];
+
+            if (type === 1) {
+                // Division (भाग)
+                topic = lang === 'hi' ? "भाग (Division)" : "Division";
+                let divisor = rand(4, 19);
+                let quotient = rand(12, 45);
+                let dividend = divisor * quotient;
+                ans = quotient;
+                q = lang === 'hi' ? `हल करें: ${dividend} ÷ ${divisor} = ?` : `Solve: ${dividend} ÷ ${divisor} = ?`;
+                options = makeNumericOptions(ans);
+            } else if (type === 2) {
+                // BODMAS Mix (+, -, ×, ÷)
+                topic = "BODMAS";
+                let b = rand(2, 9);
+                let a = b * rand(3, 12);
+                let c = rand(4, 15);
+                let d = rand(5, 30);
+                ans = (a / b) + c - d;
+                if (ans < 0) { d = rand(1, 5); ans = (a / b) + c - d; }
+                q = lang === 'hi'
+                    ? `BODMAS नियम से हल करें:\n${a} ÷ ${b} + ${c} - ${d} = ?`
+                    : `Simplify using BODMAS:\n${a} ÷ ${b} + ${c} - ${d} = ?`;
+                options = makeNumericOptions(ans);
+            } else if (type === 3) {
+                // Percentage (प्रतिशत)
+                topic = lang === 'hi' ? "प्रतिशत (%)" : "Percentage";
+                const percents = [10, 15, 20, 25, 30, 40, 50, 75];
+                let p = percents[rand(0, percents.length - 1)];
+                let num = rand(2, 20) * 20;
+                ans = (p * num) / 100;
+                q = lang === 'hi' ? `${num} का ${p}% कितना होगा?` : `What is ${p}% of ${num}?`;
+                options = makeNumericOptions(ans);
+            } else if (type === 4) {
+                // Profit & Loss (लाभ और हानि)
+                topic = lang === 'hi' ? "लाभ-हानि" : "Profit & Loss";
+                let cp = rand(4, 20) * 50;
+                let profitPercent = [10, 20, 25, 50][rand(0, 3)];
+                ans = cp + (cp * profitPercent) / 100;
+                q = lang === 'hi'
+                    ? `एक वस्तु ₹${cp} में खरीदी गई और ${profitPercent}% लाभ पर बेची गई। विक्रय मूल्य (Selling Price) क्या है?`
+                    : `An item bought for ₹${cp} is sold at ${profitPercent}% profit. What is the Selling Price?`;
+                options = makeNumericOptions(ans);
+            } else if (type === 5) {
+                // Average (औसत)
+                topic = lang === 'hi' ? "औसत (Average)" : "Average";
+                let n1 = rand(10, 40), n2 = rand(15, 50), n3 = rand(20, 60);
+                let rem =
