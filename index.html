@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathLoom - Math & Reasoning Puzzle</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0b1324; color: #f8fafc; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 14px;
+    }
+    .container { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 12px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .menu-btn {
+      background: #1e293b; border: 1px solid #334155; width: 40px; height: 40px;
+      border-radius: 10px; display: flex; flex-direction: column; justify-content: center;
+      align-items: center; gap: 5px; cursor: pointer;
+    }
+    .menu-btn span { width: 20px; height: 2px; background: #fff; display: block; }
+    .brand { font-size: 1.35rem; font-weight: 700; color: #93c5fd; }
+    .lang-btn {
+      background: #1e293b; border: 1px solid #334155; color: #fff;
+      padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer;
+    }
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 90; display: none; }
+    .drawer-overlay.active { display: block; }
+    .side-drawer {
+      position: fixed; top: 0; left: -280px; width: 265px; height: 100vh; background: #0f172a;
+      border-right: 1px solid #334155; z-index: 100; padding: 20px 15px;
+      display: flex; flex-direction: column; justify-content: space-between; transition: left 0.25s;
+    }
+    .side-drawer.open { left: 0; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
+    .close-btn { background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; }
+    .nav-items { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .nav-item {
+      padding: 12px; border-radius: 10px; background: #1e293b; border: 1px solid transparent;
+      color: #fff; font-size: 0.95rem; text-align: left; cursor: pointer;
+    }
+    .nav-item.active { border-color: #3b82f6; background: #1d4ed833; font-weight: 600; }
+    .saved-bar {
+      background: #162036; border: 1px solid #283554; border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; font-size: 0.85rem;
+    }
+    .auto-badge { color: #34d399; font-size: 0.78rem; }
+    .level-select {
+      width: 100%; padding: 11px; border-radius: 12px; background: #162036;
+      border: 1px solid #283554; color: #fff; font-size: 0.95rem;
+    }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-pill {
+      padding: 10px 6px; border-radius: 10px; text-align: center; font-size: 0.85rem;
+      font-weight: 600; background: #162036; border: 1px solid #283554;
+    }
+    .game-card {
+      background: #162036; border: 1px solid #283554; border-radius: 16px;
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card-top { display: flex; justify-content: space-between; font-size: 0.82rem; color: #cbd5e1; }
+    .question-box { min-height: 75px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 700; text-align: center; }
+    .feedback-msg { text-align: center; font-size: 0.9rem; min-height: 20px; font-weight: 600; }
+    .answer-input {
+      width: 100%; padding: 13px; border-radius: 10px; border: 1.5px solid #f59e0b;
+      background: #0b1324; color: #fff; font-size: 1.1rem; text-align: center;
+    }
+    .btn-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
+    .btn {
+      padding: 13px 8px; border: none; border-radius: 10px; font-size: 0.92rem;
+      font-weight: 700; color: #fff; cursor: pointer;
+    }
+    .btn-submit { background: #10b981; }
+    .btn-skip { background: #f59e0b; }
+    .ad-banner {
+      width: 100%; min-height: 70px; border: 1px dashed #475569; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.8rem;
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
+      align-items: center; justify-content: center; z-index: 200; padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .ad-modal {
+      background: #162036; border: 1px solid #334155; border-radius: 14px;
+      width: 100%; max-width: 340px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 12px;
+    }
+    .ad-slot-box { min-height: 120px; background: #0b1324; border: 1px dashed #475569; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  <aside class="side-drawer" id="sideDrawer">
+    <div>
+      <div class="drawer-header">
+        <div class="brand">🧠 MathLoom</div>
+        <button type="button" class="close-btn" id="closeDrawerBtn">✕</button>
+      </div>
+      <div class="nav-items">
+        <button type="button" class="nav-item active" id="navMath">🧮 Math Challenge</button>
+        <button type="button" class="nav-item" id="navReasoning">🧩 Reasoning Puzzle</button>
+        <button type="button" class="nav-item" id="navRecords">🏆 My Records</button>
+      </div>
+    </div>
+    <div style="font-size:0.8rem; color:#94a3b8;">📊 Auto-Saved Progress on this device</div>
+  </aside>
+
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <button type="button" class="menu-btn" id="openDrawerBtn">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="brand">🧠 MathLoom</div>
+      </div>
+      <button type="button" class="lang-btn" id="langBtn">🌐 EN / हि</button>
+    </header>
+
+    <div class="saved-bar">
+      <div>📅 Streak: <strong id="dailyStreak">1</strong>d &nbsp;|&nbsp; 🏅 Best: <strong id="bestScore">0</strong></div>
+      <span class="auto-badge">● Auto-saved</span>
+    </div>
+
+    <select class="level-select" id="diffSelect">
+      <option value="primary">Class 1 - 5 (Basic / आसान)</option>
+      <option value="middle">Class 6 - 10 (Medium / मध्यम)</option>
+      <option value="pro" selected>Graduation / Pro (Fast Math)</option>
+    </select>
+
+    <div class="stats-row">
+      <div class="stat-pill" style="color:#93c5fd;">⚡ Level: <span id="levelNum">1</span></div>
+      <div class="stat-pill" style="color:#fcd34d;">🏆 Today: <span id="todayScore">0</span></div>
+      <div class="stat-pill" style="color:#c4b5fd;">⏱️ Time: <span id="timerNum">10</span>s</div>
+    </div>
+
+    <main class="game-card">
+      <div class="card-top">
+        <span id="modeLabel">🧮 Math Challenge</span>
+        <span style="color:#fdba74;">🔥 Streak: <span id="comboNum">0</span>x</span>
+      </div>
+      <div class="question-box" id="qText">Loading...</div>
+      <div class="feedback-msg" id="fbText"></div>
+      <input type="text" class="answer-input" id="ansInput" placeholder="Enter answer / अपना जवाब लिखें" />
+      <div class="btn-row">
+        <button type="button" class="btn btn-submit" id="submitBtn">Submit</button>
+        <button type="button" class="btn btn-skip" id="skipBtn">⏭️ Skip Question (Ad)</button>
+      </div>
+    </main>
+
+    <div class="ad-banner">Advertisement</div>
+  </div>
+
+  <div class="modal-overlay" id="adModal">
+    <div class="ad-modal">
+      <h3>Sponsored Ad</h3>
+      <div class="ad-slot-box">Advertisement Space (5s)</div>
+      <p id="adCountText" style="color:#fcd34d;">Skipping in 5s...</p>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="recModal">
+    <div class="ad-modal">
+      <h3>🏆 MathLoom Records</h3>
+      <div id="recBody" style="text-align:left; line-height:1.8;"></div>
+      <button type="button" class="btn btn-submit" id="closeRecBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    window.onload = function() {
+      let lang = 'en', mode = 'math', answer = '', level = 1, combo = 0, time = 10, timer = null;
+      const today = new Date().toISOString().split('T')[0];
+      let data = { best: 0, streak: 1, lastDate: today, todayDate: today, todayPts: 0, solved: 0 };
+
+      try {
+        const s = localStorage.getItem('mathloom_v2');
+        if (s) data = JSON.parse(s);
+        if (data.todayDate !== today) {
+          data.todayDate = today;
+          data.todayPts = 0;
+          data.streak += 1;
+        }
+      } catch(e) {}
+
+      function save() {
+        try { localStorage.setItem('mathloom_v2', JSON.stringify(data)); } catch(e) {}
+        document.getElementById('dailyStreak').textContent = data.streak;
+        document.getElementById('bestScore').textContent = data.best;
+        document.getElementById('todayScore').textContent = data.todayPts;
+        document.getElementById('levelNum').textContent = level;
+        document.getElementById('comboNum').textContent = combo;
+      }
+
+      function nextQ() {
+        const d = document.getElementById('diffSelect').value;
+        const qBox = document.getElementById('qText');
+        document.getElementById('ansInput').value = '';
+        document.getElementById('fbText').textContent = '';
+
+        if (mode === 'math') {
+          if (d === 'primary') {
+            const a = Math.floor(Math.random() * 15) + 2, b = Math.floor(Math.random() * 12) + 1;
+            answer = String(a + b); qBox.textContent = `${a} + ${b} = ?`;
+          } else if (d === 'middle') {
+            const a = Math.floor(Math.random() * 12) + 5, b = Math.floor(Math.random() * 10) + 3;
+            answer = String(a * b); qBox.textContent = `${a} × ${b} = ?`;
+          } else {
+            const a = Math.floor(Math.random() * 15) + 11, b = Math.floor(Math.random() * 30) + 10;
+            answer = String(a * a - b); qBox.textContent = `${a}² - ${b} = ?`;
+          }
+        } else {
+          const s = Math.floor(Math.random() * 10) + 2, step = Math.floor(Math.random() * 5) + 3;
+          qBox.textContent = `${s}, ${s+step}, ${s+step*2}, ${s+step*3}, ?`;
+          answer = String(s + step * 4);
+        }
+
+        clearInterval(timer);
+        time = 10;
+        document.getElementById('timerNum').textContent = time;
+        timer = setInterval(() => {
+          time--;
+          document.getElementById('timerNum').textContent = time;
+          if (time <= 0) {
+            clearInterval(timer);
+            combo = 0; save();
+            document.getElementById('fbText').style.color = '#f87171';
+            document.getElementById('fbText').textContent = `⏰ Time up! Ans: ${answer}`;
+            setTimeout(nextQ, 1200);
+          }
+        }, 1000);
+      }
+
+      function check() {
+        const val = document.getElementById('ansInput').value.trim();
+        if (!val) return;
+        const fb = document.getElementById('fbText');
+        if (val === answer) {
+          clearInterval(timer);
+          combo++;
+          const pts = 10 + combo * 2;
+          data.todayPts += pts;
+          data.solved++;
+          if (data.todayPts > data.best) data.best = data.todayPts;
+          if (data.solved % 5 === 0) level++;
+          save();
+          fb.style.color = '#34d399';
+          fb.textContent = `✅ Correct! +${pts}`;
+          setTimeout(nextQ, 700);
+        } else {
+          combo = 0; save();
+          fb.style.color = '#f87171';
+          fb.textContent = '❌ Wrong! Try again';
+        }
+      }
+
+      document.getElementById('submitBtn').onclick = check;
+      document.getElementById('diffSelect').onchange = nextQ;
+      document.getElementById('openDrawerBtn').onclick = () => {
+        document.getElementById('sideDrawer').classList.add('open');
+        document.getElementById('drawerOverlay').classList.add('active');
+      };
+      function closeDrawer() {
+        document.getElementById('sideDrawer').classList.remove('open');
+        document.getElementById('drawerOverlay').classList.remove('active');
+      }
+      document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+      document.getElementById('drawerOverlay').onclick = closeDrawer;
+
+      document.getElementById('navMath').onclick = function() {
+        mode = 'math';
+        this.classList.add('active');
+        document.getElementById('navReasoning').classList.remove('active');
+        document.getElementById('modeLabel').textContent = '🧮 Math Challenge';
+        closeDrawer(); nextQ();
+      };
+      document.getElementById('navReasoning').onclick = function() {
+        mode = 'reasoning';
+        this.classList.add('active');
+        document.getElementById('navMath').classList.remove('active');
+        document.getElementById('modeLabel').textContent = '🧩 Reasoning Puzzle';
+        closeDrawer(); nextQ();
+      };
+      document.getElementById('navRecords').onclick = function() {
+        closeDrawer();
+        document.getElementById('recBody').innerHTML = `📅 Streak: ${data.streak}d<br>🏆 Today: ${data.todayPts}<br>🏅 Best: ${data.best}<br>✅ Solved: ${data.solved}`;
+        document.getElementById('recModal').classList.add('active');
+      };
+      document.getElementById('closeRecBtn').onclick = () => document.getElementById('recModal').classList.remove('active');
+
+      document.getElementById('skipBtn').onclick = function() {
+        clearInterval(timer);
+        const m = document.getElementById('adModal');
+        const t = document.getElementById('adCountText');
+        m.classList.add('active');
+        let s = 5; t.textContent = `Skipping in ${s}s...`;
+        const at = setInterval(() => {
+          s--;
+          if (s > 0) t.textContent = `Skipping in ${s}s...`;
+          else { clearInterval(at); m.classList.remove('active'); nextQ(); }
+        }, 1000);
+      };
+
+      document.getElementById('langBtn').onclick = function() {
+        lang = lang === 'en' ? 'hi' : 'en';
+        document.getElementById('submitBtn').textContent = lang === 'en' ? 'Submit' : 'सबमिट करें';
+      };
+
+      save();
+      nextQ();
+    };
+  </script>
+</body>
+</html>
