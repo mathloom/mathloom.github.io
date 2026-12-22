@@ -1,448 +1,292 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MathLoom - Brain & Exam Puzzle Arena</title>
-    <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-dark: #4338ca;
-            --secondary: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --bg: #0f172a;
-            --card: #1e293b;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --border: #334155;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
-        
-        /* Header & 3-Dot Menu */
-        header {
-            width: 100%; max-width: 640px; padding: 14px 18px;
-            background: var(--card); border-bottom: 1px solid var(--border);
-            display: flex; justify-content: space-between; align-items: center;
-            position: relative;
-        }
-        .logo { font-size: 1.45rem; font-weight: 800; color: #818cf8; letter-spacing: 0.5px; }
-        .logo span { color: var(--secondary); }
-        
-        .menu-btn {
-            background: transparent; border: 1px solid var(--border); color: var(--text);
-            font-size: 1.3rem; width: 38px; height: 38px; border-radius: 8px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .dropdown-menu {
-            display: none; position: absolute; right: 18px; top: 60px;
-            background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
-            width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 100; overflow: hidden;
-        }
-        .dropdown-menu.show { display: block; }
-        .dropdown-item {
-            padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
-            font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center;
-        }
-        .dropdown-item:last-child { border-bottom: none; }
-        .dropdown-item:hover { background: var(--card); }
-
-        /* Ad Banner Placeholder */
-        .ad-banner {
-            width: 100%; max-width: 640px; min-height: 58px; margin: 10px 0;
-            background: rgba(30, 41, 59, 0.6); border: 1px dashed var(--border);
-            display: flex; align-items: center; justify-content: center;
-            color: var(--muted); font-size: 0.8rem; border-radius: 8px;
-        }
-
-        /* Main Container */
-        .container { width: 100%; max-width: 640px; padding: 10px 16px; flex: 1; }
-
-        /* Category Tabs */
-        .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-        .tab-btn {
-            padding: 11px 6px; border: 1px solid var(--border); background: var(--card);
-            color: var(--muted); border-radius: 10px; font-weight: 600; font-size: 0.9rem;
-            cursor: pointer; transition: 0.2s;
-        }
-        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-        /* Custom Timer Control Box */
-        .timer-control-box {
-            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-            padding: 10px 14px; margin-bottom: 12px;
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-        }
-        .timer-label { font-size: 0.88rem; color: #cbd5e1; font-weight: 600; }
-        .timer-select-group { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; }
-        select#timerSelect {
-            background: var(--bg); color: var(--text); border: 1px solid var(--primary);
-            padding: 6px 10px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
-        }
-        .custom-sec-input {
-            width: 85px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-            padding: 6px 8px; border-radius: 8px; font-size: 0.88rem; display: none;
-        }
-
-        /* Stats Bar */
-        .stats-bar {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
-        }
-        .stat-card {
-            background: var(--card); padding: 10px; border-radius: 10px; text-align: center;
-            border: 1px solid var(--border);
-        }
-        .stat-title { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
-        .stat-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; color: #38bdf8; }
-        .stat-val.timer-warn { color: var(--danger); }
-
-        /* Game Card */
-        .game-card {
-            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-        }
-        .badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
-        .level-badge {
-            background: rgba(129, 140, 248, 0.15); color: #a5b4fc;
-            padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
-        }
-        .topic-badge {
-            background: rgba(16, 185, 129, 0.15); color: #6ee7b7;
-            padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
-        }
-        .question-text {
-            font-size: 1.15rem; font-weight: 600; line-height: 1.6; margin-bottom: 20px;
-            min-height: 70px; color: #f1f5f9; white-space: pre-line;
-        }
-
-        /* Options Grid */
-        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-        @media (max-width: 460px) { .options-grid { grid-template-columns: 1fr; } }
-        .opt-btn {
-            background: var(--bg); border: 1px solid var(--border); color: var(--text);
-            padding: 13px 14px; border-radius: 12px; font-size: 1rem; font-weight: 600;
-            cursor: pointer; transition: 0.15s; text-align: left;
-        }
-        .opt-btn:hover { border-color: var(--primary); background: #1e293b; }
-        .opt-btn.correct { background: var(--secondary); border-color: var(--secondary); color: #064e3b; }
-        .opt-btn.wrong { background: var(--danger); border-color: var(--danger); color: white; }
-
-        /* Bottom Actions */
-        .action-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
-        .skip-btn {
-            background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid var(--warning);
-            padding: 11px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; flex: 1;
-        }
-        .skip-btn:hover { background: var(--warning); color: #0f172a; }
-        .feedback-msg { font-size: 0.95rem; font-weight: 600; min-height: 24px; text-align: center; margin-top: 12px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathLoom - Brain & Exam Puzzle Arena</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 12px; }
+    .container { width: 100%; max-width: 600px; }
+    header { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; }
+    .brand { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+    .controls { display: flex; gap: 8px; }
+    button { background: #334155; color: var(--text); border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    button:hover { background: #475569; }
+    button.active { background: var(--accent); color: #0f172a; }
+    .ad-box { background: #1e293b80; border: 1px dashed #475569; color: var(--muted); text-align: center; padding: 10px; border-radius: 8px; font-size: 0.8rem; margin: 10px 0; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .timer-bar { background: var(--card); padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    select, input { background: #0f172a; color: var(--text); border: 1px solid #475569; padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: var(--card); padding: 10px; border-radius: 10px; text-align: center; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-val { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .quiz-box { background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .topic-badge { display: inline-block; background: #0284c733; color: var(--accent); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 12px; }
+    .question-text { font-size: 1.15rem; line-height: 1.5; margin-bottom: 18px; font-weight: 600; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opt-btn { background: #334155; padding: 14px; border-radius: 10px; font-size: 1rem; text-align: center; transition: 0.2s; }
+    .opt-btn.correct { background: var(--success) !important; color: #fff; }
+    .opt-btn.wrong { background: var(--danger) !important; color: #fff; }
+    .footer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .feedback { font-size: 0.9rem; font-weight: 600; }
+  </style>
 </head>
 <body>
-
+  <div class="container">
     <header>
-        <div class="logo">Math<span>Loom</span></div>
-        <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">⋮</button>
-        <div class="dropdown-menu" id="dropdownMenu">
-            <div class="dropdown-item" onclick="toggleLanguage()">
-                <span>Language / भाषा</span>
-                <strong id="langBadge">HI</strong>
-            </div>
-            <div class="dropdown-item" onclick="resetGame()">
-                <span id="resetText">स्कोर रीसेट करें</span>
-                <span>↻</span>
-            </div>
-        </div>
+      <div class="brand">MathLoom</div>
+      <div class="controls">
+        <button id="langBtn" onclick="toggleLang()">भाषा: HI</button>
+        <button onclick="resetScore()">स्कोर रीसेट ↻</button>
+      </div>
     </header>
 
-    <!-- Top Ad Space -->
-    <div class="ad-banner">Advertisement Space (Top Banner)</div>
+    <div class="ad-box">Advertisement Space (Top Banner)</div>
 
-    <div class="container">
-        <!-- Category Selector -->
-        <div class="tabs">
-            <button class="tab-btn active" id="tabMix" onclick="setCategory('mix')">Mix Challenge</button>
-            <button class="tab-btn" id="tabMath" onclick="setCategory('math')">गणित (Math)</button>
-            <button class="tab-btn" id="tabReasoning" onclick="setCategory('reasoning')">रीजनिंग</button>
-        </div>
-
-        <!-- Custom Timer Selector (0 to 5 Minutes + No Timer) -->
-        <div class="timer-control-box">
-            <span class="timer-label" id="timerSettingLabel">⏱ टाइमर सेटिंग:</span>
-            <div class="timer-select-group">
-                <select id="timerSelect" onchange="handleTimerChange()">
-                    <option value="0" selected>No Timer (बिना टाइमर)</option>
-                    <option value="20">20 Seconds</option>
-                    <option value="30">30 Seconds</option>
-                    <option value="60">1 Minute (60s)</option>
-                    <option value="120">2 Minutes (120s)</option>
-                    <option value="180">3 Minutes (180s)</option>
-                    <option value="240">4 Minutes (240s)</option>
-                    <option value="300">5 Minutes (300s)</option>
-                    <option value="custom">Custom (0-300s)</option>
-                </select>
-                <input type="number" id="customSecInput" class="custom-sec-input" min="0" max="300" placeholder="Sec (0-300)" onchange="applyCustomSeconds()">
-            </div>
-        </div>
-
-        <!-- Score, Level & Timer Display -->
-        <div class="stats-bar">
-            <div class="stat-card">
-                <div class="stat-title" id="lblLevel">लेवल</div>
-                <div class="stat-val" id="levelDisplay">1</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-title" id="lblScore">स्कोर</div>
-                <div class="stat-val" id="scoreDisplay">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-title" id="lblTime">समय</div>
-                <div class="stat-val" id="timerDisplay">∞</div>
-            </div>
-        </div>
-
-        <!-- Main Puzzle Card -->
-        <div class="game-card">
-            <div class="badge-row">
-                <span class="level-badge" id="stageBadge">Level 1</span>
-                <span class="topic-badge" id="topicBadge">Topic</span>
-            </div>
-            <div class="question-text" id="questionBox">Loading question...</div>
-            <div class="options-grid" id="optionsBox"></div>
-            <div class="action-row">
-                <button class="skip-btn" id="skipBtn" onclick="skipQuestion()">अगला सवाल (Skip) ⏭</button>
-            </div>
-            <div class="feedback-msg" id="feedbackBox"></div>
-        </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setMode('mix', this)">Mix Challenge</button>
+      <button class="tab-btn" onclick="setMode('math', this)">गणित (Math)</button>
+      <button class="tab-btn" onclick="setMode('reasoning', this)">रीजनिंग</button>
     </div>
 
-    <!-- Bottom Ad Space -->
-    <div class="ad-banner">Advertisement Space (Bottom Banner)</div>
+    <div class="timer-bar">
+      <span id="timerLabel">⏱ टाइमर सेटिंग:</span>
+      <select id="timerSelect" onchange="changeTimerSetting()">
+        <option value="0">No Timer (बिना टाइमर)</option>
+        <option value="20">20 Seconds</option>
+        <option value="30">30 Seconds</option>
+        <option value="60">1 Minute (60s)</option>
+        <option value="120">2 Minutes (120s)</option>
+        <option value="custom">Custom (0-300s)</option>
+      </select>
+      <input type="number" id="customTime" min="5" max="300" placeholder="Sec" style="display:none; width:70px;" onchange="changeTimerSetting()" />
+    </div>
 
-    <script>
-        let lang = 'hi'; // Default Hindi so user can easily read tricky questions
-        let category = 'mix';
-        let level = 1;
-        let score = 0;
-        let timerLimit = 0;
-        let timeLeft = 0;
-        let timerInterval = null;
-        let currentAnswer = null;
-        let locked = false;
-        let lastTypeKey = "";
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label" id="lblLevel">लेवल</div><div class="stat-val" id="levelVal">1</div></div>
+      <div class="stat-card"><div class="stat-label" id="lblScore">स्कोर</div><div class="stat-val" id="scoreVal">0</div></div>
+      <div class="stat-card"><div class="stat-label" id="lblTime">समय</div><div class="stat-val" id="timeVal">∞</div></div>
+    </div>
 
-        const uiText = {
-            en: {
-                mix: "Mix (Math + Logic)",
-                math: "Mathematics",
-                reasoning: "Reasoning",
-                timerSetting: "⏱ Timer:",
-                level: "Level",
-                score: "Score",
-                time: "Time Left",
-                skip: "Next / Skip ⏭",
-                reset: "Reset Score",
-                correct: "✅ Correct! +10 Points",
-                wrong: "❌ Wrong! Right Answer: ",
-                timeout: "⏰ Time Up! Right Answer: "
-            },
-            hi: {
-                mix: "मिक्स (Math + Reasoning)",
-                math: "गणित (Math)",
-                reasoning: "रीजनिंग (Reasoning)",
-                timerSetting: "⏱ टाइमर:",
-                level: "लेवल",
-                score: "स्कोर",
-                time: "समय",
-                skip: "अगला सवाल (Skip) ⏭",
-                reset: "स्कोर रीसेट करें",
-                correct: "✅ बिल्कुल सही! +10 अंक",
-                wrong: "❌ गलत जवाब! सही उत्तर: ",
-                timeout: "⏰ समय समाप्त! सही उत्तर: "
-            }
-        };
+    <div class="quiz-box">
+      <div class="topic-badge" id="topicBadge">Level 1 Topic</div>
+      <div class="question-text" id="questionText">Loading question...</div>
+      <div class="options" id="optionsBox"></div>
+      <div class="footer-actions">
+        <div class="feedback" id="feedbackText"></div>
+        <button onclick="nextQuestion()" id="skipBtn">अगला सवाल (Skip) ⏭</button>
+      </div>
+    </div>
 
-        function toggleMenu() {
-            document.getElementById('dropdownMenu').classList.toggle('show');
+    <div class="ad-box">Advertisement Space (Bottom Banner)</div>
+  </div>
+
+  <script>
+    let lang = 'hi';
+    let mode = 'mix';
+    let score = 0;
+    let level = 1;
+    let currentAns = null;
+    let timerDuration = 0;
+    let timeLeft = 0;
+    let timerInterval = null;
+    let answered = false;
+
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    function toggleLang() {
+      lang = lang === 'hi' ? 'en' : 'hi';
+      document.getElementById('langBtn').innerText = lang === 'hi' ? 'भाषा: HI' : 'Lang: EN';
+      document.getElementById('lblLevel').innerText = lang === 'hi' ? 'लेवल' : 'Level';
+      document.getElementById('lblScore').innerText = lang === 'hi' ? 'स्कोर' : 'Score';
+      document.getElementById('lblTime').innerText = lang === 'hi' ? 'समय' : 'Time';
+      document.getElementById('skipBtn').innerText = lang === 'hi' ? 'अगला सवाल (Skip) ⏭' : 'Next / Skip ⏭';
+      nextQuestion();
+    }
+
+    function setMode(newMode, btn) {
+      mode = newMode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      nextQuestion();
+    }
+
+    function resetScore() {
+      score = 0;
+      level = 1;
+      updateStats();
+      nextQuestion();
+    }
+
+    function updateStats() {
+      level = Math.floor(score / 50) + 1;
+      document.getElementById('scoreVal').innerText = score;
+      document.getElementById('levelVal').innerText = level;
+    }
+
+    function changeTimerSetting() {
+      const sel = document.getElementById('timerSelect').value;
+      const customInp = document.getElementById('customTime');
+      if (sel === 'custom') {
+        customInp.style.display = 'inline-block';
+        timerDuration = parseInt(customInp.value) || 30;
+      } else {
+        customInp.style.display = 'none';
+        timerDuration = parseInt(sel);
+      }
+      nextQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      if (timerDuration <= 0) {
+        document.getElementById('timeVal').innerText = '∞';
+        return;
+      }
+      timeLeft = timerDuration;
+      document.getElementById('timeVal').innerText = timeLeft + 's';
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timeVal').innerText = timeLeft + 's';
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeout();
         }
+      }, 1000);
+    }
 
-        window.onclick = function(e) {
-            if (!e.target.matches('.menu-btn')) {
-                document.getElementById('dropdownMenu').classList.remove('show');
-            }
-        };
+    function handleTimeout() {
+      if (answered) return;
+      answered = true;
+      document.getElementById('feedbackText').style.color = '#ef4444';
+      document.getElementById('feedbackText').innerText = lang === 'hi' ? 'समय समाप्त! सही उत्तर: ' + currentAns : 'Time up! Answer: ' + currentAns;
+      setTimeout(nextQuestion, 1500);
+    }
 
-        function toggleLanguage() {
-            lang = lang === 'en' ? 'hi' : 'en';
-            document.getElementById('langBadge').innerText = lang.toUpperCase();
-            updateLabels();
-            generateQuestion();
-        }
+    function makeNumericOptions(ans) {
+      let set = new Set([ans]);
+      while (set.size < 4) {
+        let offset = rand(-12, 12);
+        if (offset !== 0 && ans + offset >= 0) set.add(ans + offset);
+      }
+      return Array.from(set).sort(() => Math.random() - 0.5);
+    }
 
-        function updateLabels() {
-            const t = uiText[lang];
-            document.getElementById('tabMix').innerText = t.mix;
-            document.getElementById('tabMath').innerText = t.math;
-            document.getElementById('tabReasoning').innerText = t.reasoning;
-            document.getElementById('timerSettingLabel').innerText = t.timerSetting;
-            document.getElementById('lblLevel').innerText = t.level;
-            document.getElementById('lblScore').innerText = t.score;
-            document.getElementById('lblTime').innerText = t.time;
-            document.getElementById('skipBtn').innerText = t.skip;
-            document.getElementById('resetText').innerText = t.reset;
-        }
+    function generateQuestion() {
+      let type = mode === 'math' ? rand(1, 5) : mode === 'reasoning' ? rand(6, 8) : rand(1, 8);
+      let topic = '', q = '', ans = 0, options = [];
 
-        function handleTimerChange() {
-            const sel = document.getElementById('timerSelect').value;
-            const customInput = document.getElementById('customSecInput');
-            if (sel === 'custom') {
-                customInput.style.display = 'inline-block';
-                customInput.focus();
-                let val = parseInt(customInput.value);
-                if (!isNaN(val)) timerLimit = Math.max(0, Math.min(300, val));
-            } else {
-                customInput.style.display = 'none';
-                timerLimit = parseInt(sel);
-            }
-            startTimer();
-        }
+      if (type === 1) {
+        topic = lang === 'hi' ? 'सरलीकरण (Simplification)' : 'Simplification';
+        let a = rand(12, 45), b = rand(15, 60), c = rand(2, 9);
+        ans = a + b * c;
+        q = lang === 'hi' ? `मान ज्ञात करें: ${a} + ${b} × ${c} = ?` : `Evaluate: ${a} + ${b} × ${c} = ?`;
+        options = makeNumericOptions(ans);
+      } else if (type === 2) {
+        topic = lang === 'hi' ? 'प्रतिशत (Percentage)' : 'Percentage';
+        let p = [10, 20, 25, 30, 40, 50][rand(0, 5)];
+        let num = rand(4, 20) * 20;
+        ans = (p * num) / 100;
+        q = lang === 'hi' ? `${num} का ${p}% कितना होगा?` : `What is ${p}% of ${num}?`;
+        options = makeNumericOptions(ans);
+      } else if (type === 3) {
+        topic = lang === 'hi' ? 'लाभ और हानि (Profit & Loss)' : 'Profit & Loss';
+        let cp = rand(10, 50) * 10;
+        let profitP = [10, 20, 25, 50][rand(0, 3)];
+        ans = cp + (cp * profitP) / 100;
+        q = lang === 'hi' ? `क्रय मूल्य ₹${cp} है और लाभ ${profitP}% है, तो विक्रय मूल्य क्या होगा?` : `Cost Price is ₹${cp} with ${profitP}% profit. What is the Selling Price?`;
+        options = makeNumericOptions(ans);
+      } else if (type === 4) {
+        topic = lang === 'hi' ? 'औसत (Average)' : 'Average';
+        let n1 = rand(10, 40), n2 = rand(15, 50), n3 = rand(20, 60);
+        let rem = (n1 + n2 + n3) % 3;
+        if (rem !== 0) n3 += (3 - rem);
+        ans = (n1 + n2 + n3) / 3;
+        q = lang === 'hi' ? `${n1}, ${n2} और ${n3} का औसत क्या है?` : `Find the average of ${n1}, ${n2}, and ${n3}.`;
+        options = makeNumericOptions(ans);
+      } else if (type === 5) {
+        topic = lang === 'hi' ? 'अनुपात (Ratio)' : 'Ratio';
+        let x = rand(3, 12);
+        let a = rand(2, 5), b = rand(3, 7);
+        ans = b * x;
+        q = lang === 'hi' ? `यदि A : B = ${a} : ${b} और A = ${a * x} है, तो B का मान क्या है?` : `If A : B = ${a} : ${b} and A = ${a * x}, find B.`;
+        options = makeNumericOptions(ans);
+      } else if (type === 6) {
+        topic = lang === 'hi' ? 'संख्या श्रृंखला (Number Series)' : 'Number Series';
+        let start = rand(2, 15), diff = rand(3, 11);
+        let s1 = start, s2 = start + diff, s3 = start + diff * 2, s4 = start + diff * 3;
+        ans = start + diff * 4;
+        q = lang === 'hi' ? `अगली संख्या चुनें: ${s1}, ${s2}, ${s3}, ${s4}, ?` : `Find the next number: ${s1}, ${s2}, ${s3}, ${s4}, ?`;
+        options = makeNumericOptions(ans);
+      } else if (type === 7) {
+        topic = lang === 'hi' ? 'कोडिंग-डिकोडिंग (Coding)' : 'Coding-Decoding';
+        let letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+        let idx = rand(0, 6);
+        ans = letters[idx + 3];
+        q = lang === 'hi' ? `यदि ${letters[idx]} → ${letters[idx+1]} और ${letters[idx+1]} → ${letters[idx+2]}, तो ${letters[idx+2]} → ?` : `If ${letters[idx]} → ${letters[idx+1]} and ${letters[idx+1]} → ${letters[idx+2]}, then ${letters[idx+2]} → ?`;
+        options = [letters[idx], letters[idx+1], letters[idx+2], letters[idx+3]].sort(() => Math.random() - 0.5);
+      } else {
+        topic = lang === 'hi' ? 'विषम चुनें (Odd One Out)' : 'Odd One Out';
+        let base = rand(2, 9);
+        ans = base * 7 + 1;
+        let arr = [base * 2, base * 4, base * 6, ans];
+        q = lang === 'hi' ? `इनमें से अलग संख्या चुनें: ${arr.join(', ')}` : `Find the odd number out: ${arr.join(', ')}`;
+        options = arr.sort(() => Math.random() - 0.5);
+      }
 
-        function applyCustomSeconds() {
-            const customInput = document.getElementById('customSecInput');
-            let val = parseInt(customInput.value);
-            if (isNaN(val) || val < 0) val = 0;
-            if (val > 300) val = 300;
-            customInput.value = val;
-            timerLimit = val;
-            startTimer();
-        }
+      currentAns = ans;
+      document.getElementById('topicBadge').innerText = topic;
+      document.getElementById('questionText').innerText = q;
+      const box = document.getElementById('optionsBox');
+      box.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(opt, btn);
+        box.appendChild(btn);
+      });
+    }
 
-        function formatTime(sec) {
-            if (sec <= 0) return "∞";
-            const m = Math.floor(sec / 60);
-            const s = sec % 60;
-            return m > 0 ? `${m}:${s < 10 ? '0' : ''}${s}` : `${s}s`;
-        }
+    function checkAnswer(selected, btn) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timerInterval);
+      const fb = document.getElementById('feedbackText');
+      if (selected === currentAns) {
+        btn.classList.add('correct');
+        score += 10;
+        fb.style.color = '#22c55e';
+        fb.innerText = lang === 'hi' ? 'सही जवाब! +10 अंक' : 'Correct! +10 pts';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#ef4444';
+        fb.innerText = lang === 'hi' ? `गलत! सही उत्तर: ${currentAns}` : `Wrong! Correct: ${currentAns}`;
+      }
+      updateStats();
+      setTimeout(nextQuestion, 1200);
+    }
 
-        function startTimer() {
-            clearInterval(timerInterval);
-            const display = document.getElementById('timerDisplay');
-            display.classList.remove('timer-warn');
-            if (timerLimit === 0) {
-                display.innerText = "∞";
-                return;
-            }
-            timeLeft = timerLimit;
-            display.innerText = formatTime(timeLeft);
-            timerInterval = setInterval(() => {
-                if (locked) return;
-                timeLeft--;
-                display.innerText = formatTime(timeLeft);
-                if (timeLeft <= 5 && timeLeft > 0) display.classList.add('timer-warn');
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    locked = true;
-                    document.getElementById('feedbackBox').innerText = uiText[lang].timeout + currentAnswer;
-                    setTimeout(generateQuestion, 2000);
-                }
-            }, 1000);
-        }
+    function nextQuestion() {
+      answered = false;
+      document.getElementById('feedbackText').innerText = '';
+      generateQuestion();
+      startTimer();
+    }
 
-        function setCategory(cat) {
-            category = cat;
-            document.getElementById('tabMix').classList.toggle('active', cat === 'mix');
-            document.getElementById('tabMath').classList.toggle('active', cat === 'math');
-            document.getElementById('tabReasoning').classList.toggle('active', cat === 'reasoning');
-            generateQuestion();
-        }
-
-        function resetGame() {
-            level = 1;
-            score = 0;
-            updateStats();
-            generateQuestion();
-        }
-
-        function updateStats() {
-            document.getElementById('levelDisplay').innerText = level;
-            document.getElementById('scoreDisplay').innerText = score;
-            document.getElementById('stageBadge').innerText = `Level ${level}`;
-        }
-
-        function rand(min, max) {
-            return Math.floor(Math.random() * (max - min + 1)) + min;
-        }
-
-        function pickNonRepeating(prefix, totalTypes) {
-            let idx = rand(1, totalTypes);
-            let key = prefix + "_" + idx;
-            if (key === lastTypeKey && totalTypes > 1) {
-                idx = (idx % totalTypes) + 1;
-                key = prefix + "_" + idx;
-            }
-            lastTypeKey = key;
-            return idx;
-        }
-
-        function makeNumericOptions(ans) {
-            let set = new Set([String(ans)]);
-            while (set.size < 4) {
-                let delta = rand(-12, 15);
-                if (delta !== 0 && ans + delta >= 0) {
-                    set.add(String(ans + delta));
-                }
-            }
-            return Array.from(set).sort(() => Math.random() - 0.5);
-        }
-
-        // ================= DIVERSE MATH GENERATOR (9 DIFFERENT TYPES) =================
-        function generateMath() {
-            const type = pickNonRepeating("math", 9);
-            let q = "", ans = 0, topic = "", options = [];
-
-            if (type === 1) {
-                // Division (भाग)
-                topic = lang === 'hi' ? "भाग (Division)" : "Division";
-                let divisor = rand(4, 19);
-                let quotient = rand(12, 45);
-                let dividend = divisor * quotient;
-                ans = quotient;
-                q = lang === 'hi' ? `हल करें: ${dividend} ÷ ${divisor} = ?` : `Solve: ${dividend} ÷ ${divisor} = ?`;
-                options = makeNumericOptions(ans);
-            } else if (type === 2) {
-                // BODMAS Mix (+, -, ×, ÷)
-                topic = "BODMAS";
-                let b = rand(2, 9);
-                let a = b * rand(3, 12);
-                let c = rand(4, 15);
-                let d = rand(5, 30);
-                ans = (a / b) + c - d;
-                if (ans < 0) { d = rand(1, 5); ans = (a / b) + c - d; }
-                q = lang === 'hi'
-                    ? `BODMAS नियम से हल करें:\n${a} ÷ ${b} + ${c} - ${d} = ?`
-                    : `Simplify using BODMAS:\n${a} ÷ ${b} + ${c} - ${d} = ?`;
-                options = makeNumericOptions(ans);
-            } else if (type === 3) {
-                // Percentage (प्रतिशत)
-                topic = lang === 'hi' ? "प्रतिशत (%)" : "Percentage";
-                const percents = [10, 15, 20, 25, 30, 40, 50, 75];
-                let p = percents[rand(0, percents.length - 1)];
-                let num = rand(2, 20) * 20;
-                ans = (p * num) / 100;
-                q = lang === 'hi' ? `${num} का ${p}% कितना होगा?` : `What is ${p}% of ${num}?`;
-                options = makeNumericOptions(ans);
-            } else if (type === 4) {
-                // Profit & Loss (लाभ और हानि)
-                topic = lang === 'hi' ? "लाभ-हानि" : "Profit & Loss";
-                let cp = rand(4, 20) * 50;
-                let profitPercent = [10, 20, 25, 50][rand(0, 3)];
-                ans = cp + (cp * profitPercent) / 100;
-                q = lang === 'hi'
-                    ? `एक वस्तु ₹${cp} में खरीदी गई और ${profitPercent}% लाभ पर बेची गई। विक्रय मूल्य (Selling Price) क्या है?`
-                    : `An item bought for ₹${cp} is sold at ${profitPercent}% profit. What is the Selling Price?`;
-                options = makeNumericOptions(ans);
-            } else if (type === 5) {
-                // Average (औसत)
-                topic = lang === 'hi' ? "औसत (Average)" : "Average";
-                let n1 = rand(10, 40), n2 = rand(15, 50), n3 = rand(20, 60);
-                let rem =
+    window.onload = nextQuestion;
+  </script>
+</body>
+</html>
